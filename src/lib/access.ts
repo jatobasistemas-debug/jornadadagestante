@@ -14,10 +14,10 @@ export async function publicClinic(slug:string):Promise<Clinic> {
  if(!data) notFound();
  return {...data,tokens:themeSchema.parse(data.tokens)} as Clinic;
 }
-export async function requireUser(){
+export async function requireUser(next='/acesso'){
  if(!isConfigured()) redirect('/');
  const db=await supabaseServer(); const {data:{user},error}=await db.auth.getUser();
- if(error||!user) redirect('/?acesso=necessario');
+ if(error||!user) redirect('/auth/entrar?next='+encodeURIComponent(next));
  return {db,user};
 }
 export async function requireOwnAccount(slug:string){return slug?requireClinic(slug,['patient']):requireUser();}
@@ -30,7 +30,7 @@ export async function requireClinic(slug:string,allowed:readonly string[]){
   if(!own.data.length)notFound();
   return {db,user,clinic:personalSpace,role:'patient'};
  }
- const clinic=await publicClinic(slug);const {db,user}=await requireUser();
+ const clinic=await publicClinic(slug);const {db,user}=await requireUser('/'+slug+'/gestante');
  const {data,error}=await db.from('clinic_memberships').select('role').filter('clinic_id',clinic.id===null?'is':'eq',clinic.id??'null').eq('user_id',user.id).eq('active',true).maybeSingle();
  if(error) throw new Error('Não foi possível verificar seu acesso.');
  if(!data || !allowed.includes(data.role)) notFound();

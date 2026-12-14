@@ -1,3 +1,4 @@
+@import '../components/trimestres.css';
 @import 'tailwindcss';
 @import './gestation-week.css';
 @import './color-modes.css';

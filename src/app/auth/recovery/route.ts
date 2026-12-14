@@ -1,11 +1,14 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { appUrl, publicConfig } from '@/lib/config';
+import {safeJourneyNext} from '@/lib/validation';
 
 // Dedicated to recovery. Signup continues to use /auth/callback and PKCE.
 export async function GET(request: NextRequest) {
   const origin = appUrl();
-  const response = NextResponse.redirect(new URL('/auth/recuperar?erro=link', origin));
+  const next=safeJourneyNext(request.nextUrl.searchParams.get('next'));
+  const suffix=next==='/acesso'?'':'&next='+encodeURIComponent(next);
+  const response = NextResponse.redirect(new URL('/auth/recuperar?erro=link'+suffix, origin));
   response.headers.set('Cache-Control', 'private, no-store, max-age=0');
   response.headers.set('Referrer-Policy', 'no-referrer');
   const params = request.nextUrl.searchParams;
@@ -34,8 +37,8 @@ export async function GET(request: NextRequest) {
     await db.auth.initialize();
     const { data, error } = await db.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' });
     if (!error && data.session) {
-      // Reuse the response carrying Set-Cookie; never forward tokens or a supplied next URL.
-      response.headers.set('Location', new URL('/auth/nova-senha', origin).toString());
+      // Keep SSR cookies; only allow a validated internal clinic route, never tokens.
+      response.headers.set('Location', new URL('/auth/nova-senha'+(suffix?'?'+suffix.slice(1):''), origin).toString());
     }
   } catch {
     // Do not log the request URL, token, session or upstream response.

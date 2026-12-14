@@ -1,3 +1,4 @@
+import {monthlyEnabled,monthlyDB,monthly,localProvider} from '@/lib/monthly-preview';
 import {timingSafeEqual} from 'node:crypto';
 import {createClient} from '@supabase/supabase-js';
 import {publicConfig,appUrl} from '@/lib/config';
@@ -8,6 +9,27 @@ export const maxDuration=60;
 export async function GET(request:Request){
  const expected=process.env.CRON_SECRET,actual=request.headers.get('authorization')??'';
  if(!expected||actual.length!==`Bearer ${expected}`.length||!timingSafeEqual(Buffer.from(actual),Buffer.from(`Bearer ${expected}`)))return new Response(null,{status:401});
+ if(process.env.VERCEL_ENV==='preview')return new Response(null,{status:403});
+ if(process.env.BD_MONTHLY_CAPTURE==='local'){
+  const slug=process.env.BRANCA_DIAS_CLINIC_SLUG;
+  if(!slug||!monthlyEnabled(slug)||!process.env.SUPABASE_SERVICE_ROLE_KEY)return new Response(null,{status:503});
+  const config=publicConfig();
+  if(!['localhost','127.0.0.1'].includes(new URL(config.url).hostname))return new Response(null,{status:403});
+  const db=createClient(config.url,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+  const clinic=await db.from('clinics').select('id').eq('slug',slug).eq('status','active').single();
+  if(clinic.error||!clinic.data)return new Response(null,{status:503});
+  const local=monthlyDB();
+  try{
+   for(const row of local.prepare('SELECT enrollment FROM monthly_preferences WHERE accepted=1').all())monthly.schedule(local,row.enrollment);
+   await monthly.processPending(local,async(id:string)=>{
+    const r=await db.from('pregnancies').select('id').eq('id',id).eq('clinic_id',clinic.data.id).eq('status','active').maybeSingle();
+    const born=await db.from('birth_records').select('pregnancy_id').eq('pregnancy_id',id).maybeSingle();
+    if(r.error||born.error)throw Error('Falha de consulta');
+    return Boolean(r.data&&!born.data);
+   },appUrl(),new Date(),localProvider(local));
+   return Response.json({mode:'local',sent:0});
+  }finally{local.close()}
+ }
  const provider=emailProvider(),key=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!provider||!key)return Response.json({error:'EMAIL_NOT_CONFIGURED'},{status:503});
  const db=createClient(publicConfig().url,key,{auth:{persistSession:false,autoRefreshToken:false}});const scheduled=shouldScheduleWeekly()?await db.rpc('schedule_weekly'):{data:0,error:null};if(scheduled.error)return Response.json({error:'SCHEDULE_FAILED'},{status:500});const batch=await db.rpc('claim_emails');if(batch.error)return Response.json({error:'QUEUE_FAILED'},{status:500});let sent=0,failed=0;
  for(const job of batch.data){try{

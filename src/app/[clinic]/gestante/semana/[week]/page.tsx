@@ -1,3 +1,4 @@
+import {BabyDevelopmentMap} from '@/components/baby-development-map';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {patientJourney} from '@/lib/patient-journey';
@@ -23,7 +24,7 @@ export default async function GestationWeek({params}: {params: Promise<{clinic: 
   return <PatientShell clinic={clinic} current="gestante">{editorial.data?<main id="conteudo"><EditorialArticle entry={editorial.data}/></main>:content ?
     <GestationWeekArticle week={week} content={content} slug={slug} clinicName={clinic.name} name={name}
       age={age} dueDate={active?.due_date} hasActive={Boolean(active)} services={contextualServices(services, content.services)}/>
-    : <main id="conteudo" className="week-page week-unavailable">
+    : <main id="conteudo" className="week-page week-unavailable"><BabyDevelopmentMap currentWeek={age?.week??null} referenceWeek={week} slug={slug}/>
       <p className="week-label">Semana {week}</p><h1>Uma leitura em preparação.</h1>
       <p>O conteúdo completo desta semana ainda não está disponível. Você pode voltar ao início para acompanhar o seu momento.</p>
       <Link className="week-back" href={`/${slug}/gestante`}>Voltar ao início</Link>

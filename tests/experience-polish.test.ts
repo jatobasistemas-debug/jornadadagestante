@@ -67,10 +67,10 @@ test('map distinguishes illustrated week and actual pregnancy, without forced pr
     assert.equal((html.match(/aria-current="step"/g)||[]).length, current && current <= 40 ? 1 : 0);
     if (current) assert.ok(html.includes(`Sua gestação está na semana ${current}`));
     else assert.ok(html.includes('Sua semana atual ainda não está disponível'));
-    assert.ok(!html.includes('<button') && !html.includes('<input') && !html.includes('href="#"'));
+    assert.ok(html.includes('cm-scene') && !html.includes('<input') && !html.includes('href="#"'));
     assert.ok(html.includes('Revisão profissional pendente'));
   }
-  assert.equal(renderToStaticMarkup(createElement(BabyDevelopmentMap,{currentWeek:21,referenceWeek:21})), '');
+  assert.match(renderToStaticMarkup(createElement(BabyDevelopmentMap,{currentWeek:21,referenceWeek:21})), /data-week="21"/);
 });
 
 test('public entry links to real individual and partner enrollment', () => {
