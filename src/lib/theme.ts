@@ -4,7 +4,7 @@ export const themeKeys = ['primary','primarySoft','secondary','accent','backgrou
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 export const themeSchema = z.object(Object.fromEntries(themeKeys.map(k=>[k,hex])) as Record<typeof themeKeys[number],typeof hex>).strict();
 export type Theme = z.infer<typeof themeSchema>;
-export const defaultTheme: Theme = {"primary": "#805044", "primarySoft": "#F0E2DA", "secondary": "#526758", "accent": "#A17440", "background": "#FAF7F2", "surface": "#FFFFFF", "text": "#302D29", "muted": "#68615A", "border": "#D7CBC2", "onPrimary": "#FFFFFF", "danger": "#A12B30", "focus": "#66532D"};
+export const defaultTheme: Theme = {"primary": "#345F88", "primarySoft": "#EAF3FA", "secondary": "#99546A", "accent": "#BB6A85", "background": "#FFFFFF", "surface": "#FFFFFF", "text": "#20354B", "muted": "#546677", "border": "#DCE4EB", "onPrimary": "#FFFFFF", "danger": "#A12B30", "focus": "#255785"};
 export function themeStyle(value: unknown): CSSProperties {
  const tokens = themeSchema.parse(value);
  return Object.fromEntries(themeKeys.map(key=>[`--${key}`, tokens[key]])) as CSSProperties;

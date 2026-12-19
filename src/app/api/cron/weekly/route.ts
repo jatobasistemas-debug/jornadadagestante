@@ -1,3 +1,4 @@
+import {deliverMobile,mobileChannels} from '@/lib/mobile';
 import {monthlyEnabled,monthlyDB,monthly,localProvider} from '@/lib/monthly-preview';
 import {timingSafeEqual} from 'node:crypto';
 import {createClient} from '@supabase/supabase-js';
@@ -8,7 +9,7 @@ import {shouldScheduleWeekly,transactionalEmail} from '@/lib/email-jobs';
 export const maxDuration=60;
 export async function GET(request:Request){
  const expected=process.env.CRON_SECRET,actual=request.headers.get('authorization')??'';
- if(!expected||actual.length!==`Bearer ${expected}`.length||!timingSafeEqual(Buffer.from(actual),Buffer.from(`Bearer ${expected}`)))return new Response(null,{status:401});
+ if(!expected||Buffer.byteLength(actual)!==Buffer.byteLength(`Bearer ${expected}`)||!timingSafeEqual(Buffer.from(actual),Buffer.from(`Bearer ${expected}`)))return new Response(null,{status:401});
  if(process.env.VERCEL_ENV==='preview')return new Response(null,{status:403});
  if(process.env.BD_MONTHLY_CAPTURE==='local'){
   const slug=process.env.BRANCA_DIAS_CLINIC_SLUG;
@@ -30,7 +31,10 @@ export async function GET(request:Request){
    return Response.json({mode:'local',sent:0});
   }finally{local.close()}
  }
- const provider=emailProvider(),key=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!provider||!key)return Response.json({error:'EMAIL_NOT_CONFIGURED'},{status:503});
+ const provider=emailProvider(),key=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!key||!provider&&!mobileChannels().length)return Response.json({error:'CHANNEL_NOT_CONFIGURED'},{status:503});
+ const start=Date.now();
+ const mobile=await deliverMobile().catch(()=>null);
+ if(!provider||Date.now()-start>20000)return Response.json({mobile},{status:mobile&&!mobile.remaining?200:503});
  const db=createClient(publicConfig().url,key,{auth:{persistSession:false,autoRefreshToken:false}});const scheduled=shouldScheduleWeekly()?await db.rpc('schedule_weekly'):{data:0,error:null};if(scheduled.error)return Response.json({error:'SCHEDULE_FAILED'},{status:500});const batch=await db.rpc('claim_emails');if(batch.error)return Response.json({error:'QUEUE_FAILED'},{status:500});let sent=0,failed=0;
  for(const job of batch.data){try{
   const transactional=transactionalEmail(job.kind,appUrl());
@@ -44,5 +48,5 @@ export async function GET(request:Request){
   const message=weeklyEmail({week:job.week,...editorial.data,url:`${appUrl()}/${slug}/gestante/semana/${job.week}`,preferencesUrl:`${appUrl()}/${slug}/gestante/comunicacoes`,clinic:clinic?.data?.name});
   const r=await provider.send({to:account.data.user.email!,...message,key:`weekly-${job.id}`});const saved=await db.from('email_deliveries').update({status:'sent',provider_id:r.id,sent_at:new Date().toISOString(),error_code:null}).eq('id',job.id);if(saved.error)throw new Error('EMAIL_RECEIPT_FAILED');sent++;
  }catch(error){failed++;const code=error instanceof Error&&/^EMAIL_[A-Z0-9_]+$/.test(error.message)?error.message:'EMAIL_DELIVERY_FAILED';await db.from('email_deliveries').update({status:'failed',error_code:code,available_at:new Date(Date.now()+3600000).toISOString()}).eq('id',job.id);console.error({event:'product_email_failed',code});}}
- return Response.json({scheduled:scheduled.data,sent,failed});
+ return Response.json({scheduled:scheduled.data,sent,failed,mobile},{status:mobile&&!mobile.remaining?200:503});
 }

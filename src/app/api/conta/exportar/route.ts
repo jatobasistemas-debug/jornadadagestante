@@ -6,7 +6,9 @@ export async function GET(){
  const db=await supabaseServer();const {data:{user},error}=await db.auth.getUser();
  if(error||!user)return NextResponse.json({error:'Acesso necessário'},{status:401});
  // Owner-scoped reads use the caller's JWT and RLS, never the service key.
- const tables=['profiles','clinic_memberships','pregnancies','private_memories','consent_records','subscriptions','subscription_events','time_capsules','birth_records','memory_shares','journey_books','communication_preferences','communication_consent_history','email_deliveries','referral_codes','community_posts','community_comments','community_reactions','community_reports'] as const;
+ const agenda=await db.from('journey_reminders').select('id').limit(0);
+ if(agenda.error&&!['PGRST205','42P01'].includes(agenda.error.code))return new Response(null,{status:503});
+ const tables=[...(!agenda.error?['journey_reminders','mobile_preferences','mobile_deliveries']:[]),'profiles','clinic_memberships','pregnancies','private_memories','consent_records','subscriptions','subscription_events','time_capsules','birth_records','memory_shares','journey_books','communication_preferences','communication_consent_history','email_deliveries','referral_codes','community_posts','community_comments','community_reactions','community_reports'] as const;
  try{
   const data:Record<string,unknown[]>={};
   for(const table of tables){const rows:unknown[]=[];for(let offset=0;;offset+=500){const r=await db.from(table).select('*').eq('user_id',user.id).range(offset,offset+499);if(r.error)throw r.error;rows.push(...r.data);if(r.data.length<500)break;}data[table]=rows;}

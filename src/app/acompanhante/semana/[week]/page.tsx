@@ -10,7 +10,7 @@ export default async function CompanionWeek({params}:{params:Promise<{week:strin
  const {db}=await requireUser();const overview=await db.rpc('companion_overview');
  if(overview.error)throw new Error('Não foi possível carregar este acompanhamento.');
  if(!overview.data?.length)notFound();
- const result=await db.from('editorial_content').select('*').eq('kind','companion').eq('week',week).eq('status','published').eq('review_status','approved').order('created_at');
+ const result=await db.from('editorial_content').select('*').eq('kind','companion').eq('week',week).eq('status','published').eq('review_status','approved').order('published_at');
  if(result.error)throw new Error('Não foi possível carregar a leitura.');
  const reference=publishedWeek(week);
  const currentWeeks=[...new Set<number>(overview.data.filter((p:{status:string})=>p.status==='active').map((p:{due_date:string})=>gestation(p.due_date)?.week).filter((w:number|undefined)=>w&&w<=40))];

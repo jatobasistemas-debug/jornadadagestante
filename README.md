@@ -1,4 +1,8 @@
-# Jornada da Gestante · Etapa 1
+# Jornada da Gestante
+
+**[Revisão de produto e roteiro de implantação · 19/12/2026](docs/REVISAO_JORNADA_2026-12-19.md)** · A prévia em `/demonstracao` usa dados fictícios e permite ver o produto sem credenciais. Página para clínicas: `/clinicas`. O texto da etapa inicial abaixo é histórico; não reaplique o seed nem recrie serviços.
+
+## Histórico · Etapa 1
 
 Implementação da base em **Next.js + TypeScript + Tailwind + Supabase/PostgreSQL**, compatível com Vercel. Uma instalação para várias clínicas. Exclusivamente a Etapa 1 do Prompt-Mestre.
 

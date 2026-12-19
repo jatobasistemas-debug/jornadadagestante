@@ -10,4 +10,4 @@ export async function preferences(slug:string,_:ManageState,form:FormData):Promi
  try{monthly.consent(local,own.data.id,form.get('monthly')==='on')}finally{local.close()}
  revalidatePath('/'+slug+'/gestante/comunicacoes');return {success:'Preferência mensal registrada apenas na prévia.'};
 }
-const r=await db.from('communication_preferences').upsert({user_id:user.id,weekly_email:form.get('weekly_email')==='on',version:'2026-09-20'});if(r.error)return {error:'Não foi possível atualizar sua preferência.'};revalidatePath(`/${slug}/gestante/comunicacoes`);return {success:'Preferência registrada. Você pode mudar quando quiser.'};}
+const r=await db.from('communication_preferences').upsert({user_id:user.id,weekly_email:false,version:'2026-09-20'});if(r.error)return {error:'Não foi possível atualizar sua preferência.'};revalidatePath(`/${slug}/gestante/comunicacoes`);return {success:'Preferência registrada. Você pode mudar quando quiser.'};}

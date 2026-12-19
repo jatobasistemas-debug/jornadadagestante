@@ -21,7 +21,7 @@ export function BabyDevelopmentMap({currentWeek,referenceWeek,slug,companion=fal
  return <section className="development-map" aria-labelledby={titleId}>
    <h2 id={titleId}>Mapa do desenvolvimento</h2>
    <p>{actualWeek?'Sua gestação está na semana '+actualWeek+'.':'Sua semana atual ainda não está disponível.'}</p>
-   <div className="cm-scene" ref={ref} data-week={initial}/>
+   <div className="cm-scene" ref={ref} data-week={initial} data-current={actualWeek??undefined}/>
    <noscript>Ilustração educativa · Referência · Semana 20. Revisão profissional pendente.<img alt="Bebê de perfil" src="/trimestre-2.svg" width="200"/></noscript>
    <p className="development-legend">Semana {selected} em destaque. O contorno marca a semana atual. Explorar não muda as datas registradas.</p>
     <ol className="development-scale" aria-label="Semanas de gestação, de 1 a 40">

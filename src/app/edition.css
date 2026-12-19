@@ -1,0 +1,808 @@
+/* Personal reading palettes. A clinic retains its own scoped identity. */
+:root {
+  --body: 'DM Sans Variable', Arial, sans-serif;
+  --book: 'Lora Variable', Georgia, serif;
+  --blue: #345f88;
+  --pink: #a54a68;
+  --neutral: #55534e;
+}
+:root[data-palette='rosa'] {
+  --light-primary: var(--pink) !important;
+  --light-primarySoft: #fbedf1 !important;
+  --light-text: #462b37 !important;
+  --light-muted: #70545d !important;
+  --light-border: #eedce3 !important;
+  --light-secondary: #465f80 !important;
+  --dark-primary: #ffbecf !important;
+  --dark-primarySoft: #38242d !important;
+}
+:root[data-palette='neutro'] {
+  --light-primary: var(--neutral) !important;
+  --light-primarySoft: #f3f2ee !important;
+  --light-text: #31322f !important;
+  --light-muted: #60605d !important;
+  --light-border: #e8e6df !important;
+  --light-secondary: #6b604d !important;
+  --dark-primary: #e8e5de !important;
+  --dark-primarySoft: #393732 !important;
+}
+body {
+  font-family: var(--body);
+  font-size: 1rem;
+}
+h1,
+h2,
+h3,
+.brand,
+.home-progress .week-number {
+  font-family: var(--book);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+h1 {
+  font-size: clamp(2.1rem, 4.2vw, 3.8rem);
+}
+h2 {
+  font-size: clamp(1.65rem, 3vw, 2.45rem);
+}
+button,
+.button,
+.enter {
+  border-radius: 999px;
+  gap: 0.7rem;
+  font-weight: 600;
+}
+button,
+.button,
+a {
+  transition:
+    background-color 0.18s,
+    color 0.18s,
+    box-shadow 0.18s;
+}
+button:not(:disabled):hover,
+.button:hover {
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 16%, transparent);
+}
+a:hover {
+  text-decoration: underline;
+}
+input:not([type='checkbox']),
+textarea,
+select {
+  border-radius: 12px;
+  font-size: 1rem;
+}
+input,
+textarea,
+select,
+fieldset,
+form,
+section,
+article,
+main {
+  min-width: 0;
+}
+.appearance,
+.mobile-nav {
+  position: relative;
+}
+.appearance summary,
+.mobile-nav summary {
+  display: grid;
+  place-items: center;
+  list-style: none;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  color: var(--text);
+  border-radius: 50%;
+}
+.appearance summary:hover,
+.appearance[open] summary {
+  background: var(--primarySoft);
+}
+.appearance summary::-webkit-details-marker,
+.mobile-nav summary::-webkit-details-marker {
+  display: none;
+}
+.appearance-menu,
+.mobile-nav nav {
+  position: absolute;
+  z-index: 40;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  display: grid;
+  gap: 1rem;
+  width: 245px;
+  padding: 1.1rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 18px;
+  box-shadow: 0 14px 45px color-mix(in srgb, var(--text) 12%, transparent);
+}
+.appearance-menu fieldset {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 0;
+  gap: 0.3rem;
+}
+.appearance-menu legend {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding-bottom: 0.4rem;
+}
+.appearance-menu button {
+  padding: 0.45rem 0.1rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 10px;
+  border-color: transparent;
+}
+.appearance-menu button[aria-pressed='true'] {
+  background: var(--primarySoft);
+  border-color: var(--primary);
+}
+.appearance-menu i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+i[data-sample='rosa'] {
+  background: var(--pink);
+}
+i[data-sample='neutro'] {
+  background: var(--neutral);
+}
+.magazine {
+  padding: 0 6%;
+  max-width: 1580px;
+  margin: auto;
+}
+.mast,
+.journal-foot,
+.mast > nav,
+.mast > div,
+.explore-title,
+.explorer nav,
+.sponsor,
+.floating,
+.topics > .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mast {
+  padding: 1.35rem 0;
+  border: 0;
+  flex-wrap: nowrap;
+  gap: 1.6rem;
+}
+.mast .brand {
+  font-size: clamp(1.26rem, 2.1vw, 1.82rem);
+  letter-spacing: -0.055em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mast em,
+.cover h1 em {
+  color: var(--secondary);
+  font-style: italic;
+  font-weight: 450;
+}
+.mast > nav {
+  gap: clamp(1.25rem, 3.2vw, 3rem);
+}
+.mast > div {
+  gap: 1.1rem;
+}
+.mobile-nav {
+  display: none;
+}
+.mast nav a,
+.enter {
+  color: var(--text);
+  font-weight: 550;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+.mast nav a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 7px;
+}
+.enter {
+  padding: 0.63rem 1.7rem;
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  min-height: 44px;
+  text-align: center;
+}
+.enter:hover {
+  background: var(--primarySoft);
+  text-decoration: none;
+}
+.cover {
+  display: grid;
+  grid-template-columns: 50% 50%;
+  align-items: center;
+  gap: 0;
+  margin: 1.1vw 0 0;
+  background: color-mix(in srgb, var(--primarySoft) 68%, var(--background));
+  border-radius: 34px;
+  position: relative;
+}
+.cover-copy {
+  padding: clamp(2rem, 4.6vw, 5rem) 0 clamp(2rem, 4.6vw, 5rem) clamp(2rem, 4.3vw, 4.6rem);
+  position: relative;
+  z-index: 1;
+}
+.kicker,
+.eyebrow {
+  font-family: var(--body);
+  font-weight: 650;
+  font-size: 0.76rem;
+  letter-spacing: 0.135em;
+  text-transform: uppercase;
+  color: var(--secondary);
+}
+.kicker,
+.code-link,
+.topics > .row a,
+.magazine .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.cover h1 {
+  font-size: clamp(2.5rem, 4.84vw, 4.95rem);
+  line-height: 1.12;
+  letter-spacing: -0.06em;
+  margin: 1.2rem 0 1.45rem;
+  font-weight: 500;
+}
+.cover-copy > p:not(.kicker) {
+  font-size: clamp(1rem, 1.35vw, 1.26rem);
+  line-height: 1.65;
+  color: var(--muted);
+  max-width: 35ch;
+  margin: 0 8% 1.8rem 0;
+}
+.magazine .button {
+  padding: 0.94rem 1.75rem;
+  font-size: 1.02rem;
+  min-height: 54px;
+  gap: 1rem;
+  text-decoration: none;
+}
+.code-link {
+  display: flex;
+  width: fit-content;
+  min-height: 44px;
+  font-size: 0.94rem;
+  margin-top: 0.55rem;
+  font-weight: 600;
+}
+.portrait {
+  position: relative;
+  align-self: stretch;
+}
+.portrait > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 52% 25%;
+  position: absolute;
+  border-radius: 42% 34px 34px 0/60% 34px 34px 0;
+}
+.floating {
+  position: absolute;
+  bottom: 7%;
+  left: 5%;
+  padding: 0.85rem 1.15rem 0.85rem 0.85rem;
+  gap: 0.85rem;
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  backdrop-filter: blur(15px);
+  border-radius: 20px;
+  box-shadow: 0 10px 25px color-mix(in srgb, var(--text) 12%, transparent);
+  line-height: 1.42;
+}
+.floating span {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: var(--primarySoft);
+  color: var(--primary);
+  border-radius: 50%;
+}
+.floating small,
+.floating strong {
+  display: block;
+}
+.floating small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.floating strong {
+  font-weight: 650;
+}
+.floating:hover {
+  text-decoration: none;
+  background: var(--surface);
+}
+.explorer,
+.topics {
+  margin: clamp(2.5rem, 4.3vw, 5rem) 0;
+  scroll-margin: 2rem;
+}
+.explore-title span,
+.demo-tag {
+  padding: 0.45rem 1rem;
+  border-radius: 99px;
+  background: var(--primarySoft);
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.explorer nav,
+.explorer nav > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1vw;
+}
+.explorer nav {
+  margin: 1.6rem 0;
+  gap: 2.6vw;
+}
+.explorer nav > div {
+  flex: 1;
+}
+.explorer button {
+  padding: 0;
+  min-height: 44px;
+  width: clamp(44px, 4.35vw, 64px);
+  aspect-ratio: 1;
+  border: 1px solid transparent;
+  background: var(--primarySoft);
+  color: var(--primary);
+  font-weight: 550;
+  font-size: 1.13rem;
+}
+.explorer button[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--onPrimary);
+}
+.explorer nav > button {
+  width: 44px;
+  border-color: var(--border);
+  background: var(--surface);
+}
+.explorer button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.explorer article,
+.guide > article {
+  display: grid;
+  grid-template-columns: 23% 1fr;
+  gap: 4%;
+  align-items: center;
+  border-block: 1px solid var(--border);
+  padding: 1.6rem 0;
+}
+.explorer article img,
+.guide > article img,
+.features img {
+  border-radius: 22px;
+  object-fit: cover;
+  width: 100%;
+  aspect-ratio: 1.7;
+}
+.magazine h3 {
+  font-size: clamp(1.35rem, 2.1vw, 2rem);
+  margin: 0.65rem 0 1rem;
+  line-height: 1.25;
+}
+.magazine article a {
+  font-weight: 550;
+}
+.magazine article svg {
+  display: inline;
+}
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin-top: 1.8rem;
+}
+.features img {
+  aspect-ratio: 1.48;
+  margin-bottom: 1rem;
+}
+.features a {
+  color: var(--text);
+}
+.sponsor {
+  padding: clamp(1.5rem, 4vw, 4rem);
+  border-radius: 25px;
+  background: var(--primarySoft);
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.2rem;
+}
+.sponsor h2 {
+  max-width: 28ch;
+  margin-top: 0.65rem;
+}
+.journal-foot {
+  padding: 2rem 0;
+  gap: 1.3rem;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  margin-top: 3rem;
+}
+.journal-foot span {
+  margin-right: auto;
+}
+.guide {
+  max-width: 950px;
+  margin: 3rem auto;
+  overflow-wrap: anywhere;
+}
+.guide > article {
+  grid-template-columns: 28% 1fr;
+  scroll-margin-top: 2rem;
+  border-bottom: 0;
+  padding: 2.2rem 0;
+}
+.guide > article img {
+  aspect-ratio: 0.9;
+}
+.guide h2 {
+  margin: 0.5rem 0 1rem;
+}
+.guide blockquote {
+  padding-left: 1rem;
+  border-left: 2px solid var(--accent);
+  margin: 1.2rem 0;
+  font-family: var(--book);
+  font-style: italic;
+}
+
+@media (max-width: 1000px) {
+  .mast > nav {
+    display: none;
+  }
+  .mobile-nav {
+    display: block;
+  }
+  .mobile-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .magazine {
+    padding: 0 4%;
+  }
+  .mast > div {
+    gap: 0.6rem;
+  }
+  .cover {
+    grid-template-columns: 53% 47%;
+  }
+  .cover-copy {
+    padding-left: 2rem;
+  }
+  .cover h1 {
+    font-size: 5.1vw;
+  }
+  .floating {
+    left: 4%;
+  }
+}
+@media (max-width: 760px) {
+  .magazine {
+    padding: 0 5%;
+  }
+  .mast {
+    gap: 0;
+    padding: 0.9rem 0;
+  }
+  .mast > div {
+    gap: 0;
+  }
+  .mast .brand {
+    font-size: clamp(1rem, 4.8vw, 1.42rem);
+  }
+  .mast .enter {
+    padding: 0.6rem 0.7rem;
+    font-size: 0.86rem;
+    border: none;
+  }
+  .appearance-menu {
+    right: -5rem;
+  }
+  .shell .appearance-menu {
+    right: 0;
+  }
+  .cover {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: 22px;
+  }
+  .cover-copy {
+    padding: 1.6rem 1.4rem 0.7rem;
+  }
+  .cover h1 {
+    font-size: clamp(2rem, 9vw, 3.6rem);
+    margin: 0.65rem 0 1rem;
+  }
+  .cover-copy > p:not(.kicker) {
+    font-size: 1rem;
+    line-height: 1.5;
+    margin: 0 0 1.3rem;
+    max-width: 46ch;
+  }
+  .magazine .button {
+    min-height: 48px;
+    padding: 0.75rem 1.4rem;
+    font-size: 0.96rem;
+  }
+  .code-link {
+    margin-top: 0.2rem;
+    font-size: 0.9rem;
+  }
+  .portrait {
+    height: clamp(245px, 67vw, 355px);
+  }
+  .portrait > img {
+    border-radius: 45% 0 22px 22px/28% 0 22px 22px;
+  }
+  .floating {
+    font-size: 0.85rem;
+    gap: 0.6rem;
+    bottom: 5%;
+    padding: 0.55rem 0.85rem;
+    border-radius: 14px;
+  }
+  .floating span {
+    width: 35px;
+    height: 35px;
+  }
+  .floating small {
+    font-size: 0.72rem;
+  }
+  .explore-title {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .explore-title h2 {
+    font-size: clamp(1.23rem, 5vw, 1.6rem);
+  }
+  .explore-title span {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.78rem;
+  }
+  .explorer nav {
+    gap: 1vw;
+  }
+  .explorer nav > div {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    justify-items: center;
+    gap: 0.55rem 0.15rem;
+  }
+  .explorer button {
+    font-size: 1rem;
+  }
+  .explorer article,
+  .guide > article {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .explorer article img,
+  .guide > article img {
+    aspect-ratio: 2;
+  }
+  .features {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .journal-foot {
+    gap: 1rem;
+  }
+  .journal-foot span {
+    width: 100%;
+  }
+  .shell header > .row {
+    width: auto;
+    gap: 0.6rem;
+  }
+  .shell header {
+    padding: 1rem;
+    gap: 0.3rem;
+  }
+  .shell .brand {
+    font-size: 1.22rem;
+  }
+  .shell header button {
+    font-size: 0.86rem;
+    padding: 0.55rem 0.8rem;
+    min-height: 44px;
+  }
+  .shell header .appearance-menu {
+    right: -4rem;
+  }
+  .patient-area .appearance-menu {
+    right: -4rem;
+  }
+}
+@media (max-width: 369px) {
+  .explorer nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .explorer nav > div {
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+  .explorer nav > button:last-child {
+    justify-self: end;
+  }
+  .mast .brand {
+    white-space: normal;
+    max-width: 8ch;
+    line-height: 1.05;
+  }
+  .mast > div {
+    flex-shrink: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+.preview {
+  margin: 2rem 0 3.5rem;
+}
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 0.85rem;
+  margin: 1.4rem 0 2rem;
+}
+.tools button,
+.tools a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 0.65rem;
+  color: var(--primary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  min-height: 96px;
+  font-weight: 600;
+  text-align: center;
+  padding: 0.6rem;
+  width: 100%;
+}
+.tools button[aria-pressed='true'],
+.tools a:hover {
+  background: var(--primarySoft);
+  border-color: var(--primary);
+}
+.sample {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+}
+.sample h2 {
+  margin: 0;
+}
+.sample img {
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  border-radius: 26px;
+}
+.sample label,
+.preview input {
+  max-width: 100%;
+}
+.preview .stack,
+.preview .home-progress,
+.journey-page .stack {
+  min-width: 0;
+}
+.business .cover-copy {
+  padding-right: 2rem;
+}
+.business .portrait > img {
+  object-position: center;
+}
+.magazine .features svg {
+  color: var(--secondary);
+  width: 32px;
+  height: 32px;
+}
+@media (max-width: 760px) {
+  .tools {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem;
+  }
+  .tools button,
+  .tools a {
+    font-size: 0.88rem;
+    min-height: 82px;
+    padding: 0.55rem 0.1rem;
+  }
+  .sample {
+    grid-template-columns: 100%;
+  }
+  .sample img {
+    aspect-ratio: 2.2;
+  }
+  .business .cover-copy {
+    padding-right: 1.25rem;
+  }
+}
+
+.week-reading {
+  margin: 2rem auto;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  text-align: left;
+}
+.week-reading h1 {
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+}
+.week-reading p,
+.week-reading h2,
+.week-reading h3 {
+  margin: 0;
+}
+.week-reading img {
+  max-height: 380px;
+}
+.patient-home .tools a {
+  font-size: 0.98rem;
+}
+.journey-page details summary,
+.form details summary {
+  cursor: pointer;
+  padding: 0.9rem 0;
+  font-weight: 600;
+}
+.journey-page .stack button {
+  gap: 0.5rem;
+}
+input[type='datetime-local'] {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 480px) {
+  .tools > :last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+  .journey-page .panel {
+    padding: 1rem;
+  }
+  .journey-page button {
+    white-space: normal;
+  }
+}

@@ -3,7 +3,7 @@ function previewIsolated() {
  const ref=process.env.BD_TEST_SUPABASE_ORIGIN;
  if(!ref||!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(ref)||ref!==process.env.NEXT_PUBLIC_SUPABASE_URL)return false;
  // O projeto do sistema Branca Dias não hospeda a Jornada.
- if(ref==='https://jigvqhksjskywvvgmipq.supabase.co')return false;
+ if(ref==='https://jigvqhksjskywvvgmipq.supabase.co'||ref==='https://hawwwionisjmmaxflrqj.supabase.co')return false;
  const {APP_URL,VERCEL_URL,VERCEL_BRANCH_URL,VERCEL_GIT_COMMIT_REF}=process.env;
  const pinned=VERCEL_URL && APP_URL==='https://'+VERCEL_URL;
  const branch=VERCEL_GIT_COMMIT_REF==='preview/cmbd-jornada' && VERCEL_BRANCH_URL &&

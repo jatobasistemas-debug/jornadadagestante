@@ -159,3 +159,54 @@ test('capsule edits update only allowed fields and retain original ownership',as
 test('repeated care reaction is idempotent with insert-on-conflict, not privileged update',async()=>{for(let i=0;i<2;i++)await as(bia,tx=>tx.query('insert into community_reactions(post_id,user_id) values($1,$2) on conflict(post_id,user_id) do nothing',[communityId,bia]));assert.equal((await as(bia,tx=>tx.query('select * from community_reactions where post_id=$1',[communityId]))).rows.length,1);});
 test('book selection supports atomic edits and optional private birth',async()=>{await as(ana,tx=>tx.query("insert into birth_records(pregnancy_id,user_id,born_at) values($1,$2,now()-interval '1 day')",[pregnancyA,ana]));const id=(await as(ana,tx=>tx.query("select save_book_selection(null,'Nascimento',$1,$2) as id",[[],pregnancyA]))).rows[0].id;await as(ana,tx=>tx.query("select save_book_selection($1,'Livro revisto',$2,null)",[id,[sharedId]]));assert.equal((await as(ana,tx=>tx.query('select title,birth_pregnancy_id from journey_books where id=$1',[id]))).rows[0].title,'Livro revisto');await rejects(bia,"select save_book_selection($1,'Intrusão',$2,null)",[id,[sharedId]]);await rejects(bia,"select save_book_selection(null,'Nascimento de outra pessoa',$1,$2)",[[],pregnancyA]);await rejects(ana,"select save_book_selection($1,'Vazio',null,null)",[id]);assert.equal((await as(ana,tx=>tx.query('select * from journey_book_items where book_id=$1',[id]))).rows.length,1);await as(ana,tx=>tx.query('delete from journey_books where id=$1',[id]));await as(ana,tx=>tx.query('delete from birth_records where pregnancy_id=$1',[pregnancyA]));});
 test('cancelling sponsored access blocks new content but preserves private reading and deletion',async()=>{const p=(await as(partnerUser,tx=>tx.query('select id from pregnancies'))).rows[0].id;const m=(await as(partnerUser,tx=>tx.query("insert into private_memories(clinic_id,user_id,pregnancy_id,category,body) values($1,$2,$3,'diary','Antes do cancelamento') returning id",[a,partnerUser,p]))).rows[0].id;await as(partnerUser,tx=>tx.query('select cancel_my_access()'));assert.equal((await as(partnerUser,tx=>tx.query('select status from subscriptions'))).rows[0].status,'cancelled');await rejects(partnerUser,"insert into private_memories(clinic_id,user_id,pregnancy_id,category) values($1,$2,$3,'diary')",[a,partnerUser,p]);await rejects(partnerUser,"insert into storage.objects(bucket_id,name) values('private-memories',$1)",[`${a}/${partnerUser}/${p}/after.png`]);assert.equal((await as(partnerUser,tx=>tx.query('select * from private_memories where id=$1',[m]))).rows.length,1);await as(partnerUser,tx=>tx.query('delete from private_memories where id=$1',[m]));});
+
+test('registration CTA follows the database switch even when the plan exists',async()=>{
+ const check=async()=> (await as(null,tx=>tx.query('select public.free_registration_open() as enabled'),'anon')).rows[0].enabled;
+ await db.exec('update private.registration_settings set enabled=false');
+ try{assert.equal(await check(),false)}finally{await db.exec('update private.registration_settings set enabled=true')}
+ assert.equal(await check(),true);
+});
+test('free signup creates access with no charge, expiration or sponsor',async()=>{
+ const uid=randomUUID();
+ await db.query('insert into auth.users(id,raw_user_meta_data) values($1,$2)',[uid,JSON.stringify({full_name:'Amanda',entry_mode:'direct',plan_code:'gratuito',due_date:new Date(Date.now()+120*86400000).toISOString().slice(0,10),terms_version:'2026-09-06',privacy_version:'2026-09-06',sensitive_consent:true})]);
+ const sub=(await as(uid,tx=>tx.query("select status,ends_at,provider_reference,sponsor_id,private.can_write_journey() as allowed from subscriptions where user_id=$1",[uid]))).rows[0];
+ assert.deepEqual(sub,{status:'active',ends_at:null,provider_reference:null,sponsor_id:null,allowed:true});
+ await assert.rejects(()=>db.query("update access_plans set price_cents=10 where code='gratuito'"));
+});
+test('social onboarding needs confirmation and consent and prevents a second active pregnancy',async()=>{
+ const uid=randomUUID();
+ await db.exec("alter table auth.users add column if not exists email_confirmed_at timestamptz");
+ await db.query('insert into auth.users(id) values($1)',[uid]);
+ const cmd="select public.start_my_journey('Mariana',current_date+140,null,null,'2026-09-06','2026-09-06',$1)";
+ await rejects(uid,cmd,[true]);
+ await db.query("update auth.users set email_confirmed_at=now() where id=$1",[uid]);
+ await rejects(uid,cmd,[false]);
+ await as(uid,tx=>tx.query(cmd,[true]));
+ await rejects(uid,cmd,[true]);
+ assert.equal((await as(uid,tx=>tx.query('select * from consent_records'))).rows.length,3);
+});
+test('private reminders, channel ownership, daily deduplication and end of pregnancy',async()=>{
+ const uid=randomUUID();
+ await db.query('insert into auth.users(id) values($1)',[uid]);
+ const pid=(await db.query<{id:string}>("insert into public.pregnancies(user_id,display_name,due_date) values($1,'Lia',(now() at time zone 'America/Sao_Paulo')::date+140) returning id",[uid])).rows[0].id;
+ const add="insert into journey_reminders(pregnancy_id,title,starts_at) values($1,'Consulta',now()+interval '1 day')";
+ await as(uid,tx=>tx.query(add,[pid]));
+ for(const u of [admin,superadmin,ana,staff]){
+  assert.equal((await as(u,tx=>tx.query('select * from journey_reminders where pregnancy_id=$1',[pid]))).rows.length,0);
+  await rejects(u,add,[pid]);
+ }
+ const optin="insert into mobile_preferences(pregnancy_id,user_id,phone,channel,weekly,appointments) values($1,$2,'+5511900000000','sms',true,true)";
+ await rejects(uid,optin,[pid,uid]);await db.query(optin,[pid,uid]);
+ await rejects(uid,"select * from public.mobile_due");
+ await rejects(uid,"select * from claim_mobile(array['sms'])");
+ const claim=()=>as(null,tx=>tx.query("select kind from public.claim_mobile(array['sms'])"),'service_role');
+ assert.deepEqual((await claim()).rows.map(r=>r.kind).sort(),['appointment','week']);
+ assert.equal((await claim()).rows.length,0);
+ assert.equal((await as(uid,tx=>tx.query('select public.community_access() ok'))).rows[0].ok,true);
+ await as(uid,tx=>tx.query('delete from mobile_preferences where pregnancy_id=$1',[pid]));
+ assert.equal((await db.query('select * from public.mobile_due where pregnancy_id=$1',[pid])).rows.length,0);
+ await db.query(optin,[pid,uid]);
+ await db.query("update public.pregnancies set status='completed' where id=$1",[pid]);
+ assert.equal((await as(uid,tx=>tx.query('select public.community_access() ok'))).rows[0].ok,false);
+ assert.equal((await db.query("select * from mobile_preferences where pregnancy_id=$1",[pid])).rows.length,0);
+});
